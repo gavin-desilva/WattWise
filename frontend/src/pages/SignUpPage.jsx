@@ -78,7 +78,7 @@ export function SignUpPage() {
         <>
             <div className="form-container">
                 <div className="form-card">
-                    <h2>Sign Up</h2>
+                    <h2>Sign Up for WattWise</h2>
                     {error && <p className="error-message">{error}</p>}
                     <form className="form" onSubmit={handleSubmit}>
                         <label htmlFor="username">Username:</label>
@@ -111,8 +111,8 @@ export function SignUpPage() {
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                             />
                         </div>
-                        <input role="submit-button" id="submit" type="submit" value="Submit"/>
-                        <Link to="/login">Have an account?</Link>
+                        <input role="submit-button" id="submit" type="submit" value="Sign Up"/>
+                        <Link to="/login">Already have an account?</Link>
                     </form>
                 </div>
             </div>
