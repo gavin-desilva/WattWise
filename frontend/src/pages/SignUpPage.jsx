@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "../config";
+import { registerUser } from "../services/signUpService";
 
 export function SignUpPage() {
     const [username, setUsername] = useState("");
@@ -46,18 +47,11 @@ export function SignUpPage() {
             }
         }
         try {
-            const response = await fetch(`${BACKEND_URL}/api/register/`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    username: username,
-                    email: email,
-                    password: password
-                })
-            });
-            const data = await response.json();
+            const { response, data } = await registerUser(
+                username,
+                email,
+                password
+            );
 
             if (response.ok) {
                 navigate("/"); // change to /login once built
