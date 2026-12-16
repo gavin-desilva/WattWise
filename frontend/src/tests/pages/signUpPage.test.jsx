@@ -81,10 +81,114 @@ describe("Sign Up Page", () => {
                 })
             })
         );
+    });
 
-        // check redirect (update to login once implemented)
+    // change to /login once implemented
+    test("Navigates to / on successful signup", async () => {
+        global.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ message: "Account created successfully!" })
+        });
+
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+
+        await completeSignUpForm();
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+
         await waitFor(() => {
             expect(mockedNavigate).toHaveBeenCalledWith("/");
         });
-    })
+    });
+
+    test("Does not redirect on unsuccessful signup", async () => {
+        global.fetch.mockRejectedValue(new Error("Error signing up"));
+
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+
+        await completeSignUpForm();
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+
+        await waitFor(() => {
+            expect(mockedNavigate).not.toHaveBeenCalled();
+        });
+    });
+
+    test("Displays an error when the password is less than 8 characters long", async () => {
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+    
+        await completeSignUpForm("testuser", "test@example.com", "Pass", "Pass");
+
+        expect(await screen.findByText("Password must be at least 8 characters long!")).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("Displays an error when the password is missing a capital letter", async () => {
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+    
+        await completeSignUpForm("testuser", "test@example.com", "password", "password");
+
+        expect(await screen.findByText("Password must contain at least 1 capital letter!")).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("Displays an error when the password is missing a capital letter and less than 8 chars", async () => {
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+    
+        await completeSignUpForm("testuser", "test@example.com", "passwor", "passwor");
+
+        expect(await screen.findByText("Password must be at least 8 characters long and contain at least 1 capital letter!")).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("Displays an error when passwords don't match", async () => {
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+    
+        await completeSignUpForm("testuser", "test@example.com", "TeamApollo1234", "TeamApollo123");
+
+        expect(await screen.findByText("Passwords do not match!")).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("Displays an error when the form is submitted with empty inputs", async () => {
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+    
+        await completeSignUpForm("", "", "", "");
+
+        expect(await screen.findByText("All details are required!")).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("Displays an error when the email is already registered", async () => {
+        global.fetch.mockResolvedValue({
+        ok: false,
+        json: async () => ({
+            email: ["A user with this email already exists."]
+        })
+    });
+        render(<MemoryRouter>
+            <SignUpPage/>
+        </MemoryRouter>);
+    
+        await completeSignUpForm();
+
+        expect(await screen.findByText("A user with this email already exists.")).toBeInTheDocument();
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(mockedNavigate).not.toHaveBeenCalled();
+    });
 })
