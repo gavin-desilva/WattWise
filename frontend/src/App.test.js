@@ -1,11 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import App from "./App";
 
-jest.mock("react-router", () => ({
-    createBrowserRouter: jest.fn(() => ({})),
-}));
-
 jest.mock("react-router-dom", () => ({
+    createBrowserRouter: jest.fn(() => ({})),
     RouterProvider: () => <div>Router Provider</div>,
 }));
 
