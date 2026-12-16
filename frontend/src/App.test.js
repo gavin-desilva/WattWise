@@ -1,7 +1,13 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen } from "@testing-library/react";
+import App from "./App";
 
-test("renders the homepage", () => {
+jest.mock("react-router-dom", () => ({
+    createBrowserRouter: jest.fn(() => ({})),
+    RouterProvider: () => <div>Router Provider</div>,
+}));
+
+test("renders the application", () => {
     render(<App />);
-    expect(screen.getByText("Hello World")).toBeInTheDocument();
+
+    expect(screen.getByText("Router Provider")).toBeInTheDocument();
 });

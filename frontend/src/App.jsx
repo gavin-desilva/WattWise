@@ -1,12 +1,13 @@
+import { Dashboard } from "./pages/Dashboard";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { HomePage } from "./pages/HomePage";
 import { SignUpPage } from "./pages/SignUpPage";
+
 import "./App.css";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <HomePage />,
+    element: <Dashboard />,
   },
   {
     path: "/register",
