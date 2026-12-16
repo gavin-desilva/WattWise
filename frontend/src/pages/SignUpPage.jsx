@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router-dom";
+import { BACKEND_URL } from "../config";
 
 export function SignUpPage() {
     const [username, setUsername] = useState("");
@@ -45,7 +46,7 @@ export function SignUpPage() {
             }
         }
         try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/register/`, {
+            const response = await fetch(`${BACKEND_URL}/api/register/`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
