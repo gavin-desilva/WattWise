@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BACKEND_URL } from "../config";
-import { registerUser } from "../services/signUpService";
+import { registerUser } from "../services/userServices";
 
 export function SignUpPage() {
     const [username, setUsername] = useState("");
@@ -54,7 +53,7 @@ export function SignUpPage() {
             );
 
             if (response.ok) {
-                navigate("/"); // change to /login once built
+                navigate("/login");
             } else {
                 setError(
                     data.email?.[0] ||

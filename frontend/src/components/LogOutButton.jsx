@@ -1,0 +1,14 @@
+import { SignOutIcon } from "@phosphor-icons/react";
+import { useNavigate } from "react-router-dom";
+import "./LogOutButton.css";
+
+export default function LogOutButton() {
+    const navigate = useNavigate();
+
+    function handleLogOut() {
+    localStorage.removeItem("token");
+    navigate("/");
+    }
+
+    return <button onClick={handleLogOut} className="logout_button"><SignOutIcon size={20}/>Log out</button>;
+}
