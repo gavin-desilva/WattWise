@@ -5,6 +5,7 @@ import { IntensityTimeline } from "../components/IntensityTimeline";
 import NavBar from "../components/NavBar";
 import { getElectricityPrices } from "../services/electricityService";
 import { ElectricityPrice } from "../components/ElectricityPrice";
+import { EnergyChart } from "../components/EnergyChart";
 
 export function Dashboard() {
 
@@ -80,6 +81,11 @@ export function Dashboard() {
                 periods={carbonData.data}
                 selectedPeriod={selectedPeriod}
                 onSelectPeriod={setSelectedPeriod}
+            />
+
+            <EnergyChart
+                carbonPeriods={carbonData.data}
+                electricityPrices={electricityData?.prices || []}
             />
 
         </div>
