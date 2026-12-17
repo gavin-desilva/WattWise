@@ -31,20 +31,20 @@ describe("LogOutButton", () => {
 
     })
 
-    test("navigates to the login page when the logout button is clicked", async () => {
+    test("navigates to the home page when the logout button is clicked", async () => {
         render(
-        <MemoryRouter initialEntries={["/"]}>
+        <MemoryRouter initialEntries={["/dashboard"]}>
             <LocationDisplay/>
             <LogOutButton/>
         </MemoryRouter>);
         
         const initialLocation = screen.getByRole("paragraph");
-        expect(initialLocation.textContent).toBe("/");
+        expect(initialLocation.textContent).toBe("/dashboard");
 
         const logOutButton = screen.getByRole("button", {name: "Log out"});
         await userEvent.click(logOutButton);
 
         const finalLocation = screen.getByRole("paragraph");
-        expect(finalLocation.textContent).toBe("/login");
+        expect(finalLocation.textContent).toBe("/");
     })
 })

@@ -9,7 +9,7 @@ export default function NavBar({ isPublic = !localStorage.getItem("token") }) {
     return (
         <nav className="nav">
             <div className="nav-logo">
-                <Link to={isPublic ? "/": "/"}>
+                <Link to={isPublic ? "/": "/dashboard"}>
                     <>
                         <LightningIcon size={22} weight="regular"/>
                         <span>WattWise</span>
@@ -18,14 +18,12 @@ export default function NavBar({ isPublic = !localStorage.getItem("token") }) {
             </div>
             {isPublic ? 
                 <div className="public-nav-actions">
-                    <Link to="/register" className="public-nav-user">Sign Up</Link>
-                    <Link to="/login" className="public-nav-user">Log In</Link>
                 </div>
             :
             <>
                 <ul className="nav-list">
                     <li className="nav-item">
-                        <NavLink to="/" className="nav-link">{({ isActive }) => (
+                        <NavLink to="/dashboard" className="nav-link">{({ isActive }) => (
                             <>
                                 <ChartBarIcon size={22} weight={isActive ? "fill": "regular"}/>
                                 <span>Dashboard</span>

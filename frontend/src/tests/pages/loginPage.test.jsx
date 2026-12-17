@@ -65,8 +65,7 @@ describe("Log in Page", () => {
         );
     });
 
-    // update to /dashboard when ready
-    test("Navigates to / on successful log in", async () => {
+    test("Navigates to /dashboard on successful log in", async () => {
         userLogin.mockResolvedValue({
             response: { ok: true },
             data: { access: "fake-access-token",
@@ -82,7 +81,7 @@ describe("Log in Page", () => {
         expect(userLogin).toHaveBeenCalledTimes(1);
 
         await waitFor(() => {
-            expect(mockedNavigate).toHaveBeenCalledWith("/");
+            expect(mockedNavigate).toHaveBeenCalledWith("/dashboard");
         });
     });
 

@@ -170,7 +170,9 @@ describe("Dashboard", () => {
         getCarbonIntensity.mockResolvedValue(mockData);
         getElectricityPrices.mockRejectedValue(new Error("Electricity API error"));
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(await screen.findByText("120 gCO2/kWh")).toBeInTheDocument();
         expect(screen.getByText("Unavailable")).toBeInTheDocument();
@@ -182,7 +184,9 @@ describe("Dashboard", () => {
     test("displays electricity price and updates when a different time slot is selected", async () => {
         getCarbonIntensity.mockResolvedValue(mockData);
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(await screen.findByText("15.2 p/kWh")).toBeInTheDocument();
 

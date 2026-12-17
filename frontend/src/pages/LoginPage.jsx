@@ -26,7 +26,7 @@ export function LoginPage() {
 
             if (response.ok) {
                 localStorage.setItem("token", data.access);
-                navigate("/"); // update this to /dashboard when ready
+                navigate("/dashboard");
             } else {
                 setError(
                     "Incorrect username or password, please try again."

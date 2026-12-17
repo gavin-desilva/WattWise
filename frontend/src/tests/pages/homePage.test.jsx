@@ -19,8 +19,7 @@ describe("HomePage", () => {
         expect(screen.getByRole("link", {name: /sign up/i})).toHaveAttribute("href", "/register");
             
     })
-    // Unskip this when login is built
-    test.skip("There's a login link and it points to right path", () => {
+    test("There's a login link and it points to right path", () => {
         render(<MemoryRouter>
                 <HomePage/>
                 </MemoryRouter>);

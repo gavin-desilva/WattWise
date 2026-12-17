@@ -7,7 +7,7 @@ export default function LogOutButton() {
 
     function handleLogOut() {
     localStorage.removeItem("token");
-    navigate("/login");
+    navigate("/");
     }
 
     return <button onClick={handleLogOut} className="logout_button"><SignOutIcon size={20}/>Log out</button>;
