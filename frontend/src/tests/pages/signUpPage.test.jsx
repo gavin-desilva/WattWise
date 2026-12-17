@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import { SignUpPage } from "../../pages/SignUpPage";
-import { registerUser } from "../../services/signUpService";
+import { registerUser } from "../../services/userServices";
 
 
 const mockedNavigate = jest.fn();
@@ -17,7 +17,7 @@ jest.mock("../../config", () => ({
     BACKEND_URL: "http://127.0.0.1:8000"
 }));
 
-jest.mock("../../services/signUpService", () => ({
+jest.mock("../../services/userServices", () => ({
     registerUser: jest.fn()
 }));
 
