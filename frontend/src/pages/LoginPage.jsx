@@ -25,12 +25,11 @@ export function LoginPage() {
             );
 
             if (response.ok) {
-                navigate("/");
+                localStorage.setItem("token", data.access);
+                navigate("/"); // update this to /dashboard when ready
             } else {
                 setError(
-                    data.username?.[0] ||
-                    data.password?.[0] ||
-                    "Something went wrong, please try again."
+                    "Incorrect username or password, please try again."
                 );
             }
         } catch (err) {

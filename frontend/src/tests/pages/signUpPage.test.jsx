@@ -71,8 +71,7 @@ describe("Sign Up Page", () => {
         );
     });
 
-    // change to /login once implemented
-    test("Navigates to / on successful signup", async () => {
+    test("Navigates to /login on successful signup", async () => {
         registerUser.mockResolvedValue({
             response: { ok: true },
             data: { message: "Account created successfully!" }
@@ -87,7 +86,7 @@ describe("Sign Up Page", () => {
         expect(registerUser).toHaveBeenCalledTimes(1);
 
         await waitFor(() => {
-            expect(mockedNavigate).toHaveBeenCalledWith("/");
+            expect(mockedNavigate).toHaveBeenCalledWith("/login");
         });
     });
 
