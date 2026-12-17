@@ -4,7 +4,7 @@ from unittest.mock import patch, Mock
 from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
 
-from .services import get_time_range, fetch_carbon_intensity
+from ..services.carbonIntensityServices import get_time_range, fetch_carbon_intensity
 
 
 class GetTimeRangeTests(TestCase):
@@ -13,7 +13,7 @@ class GetTimeRangeTests(TestCase):
 
         fixed_now = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
 
-        with patch("api.services.datetime") as mock_datetime:
+        with patch("api.services.carbonIntensityServices.datetime") as mock_datetime:
             mock_datetime.now.return_value = fixed_now
 
             start, end = get_time_range()
@@ -31,8 +31,8 @@ class GetTimeRangeTests(TestCase):
 
 class FetchCarbonIntensityTests(TestCase):
 
-    @patch("api.services.requests.get")
-    @patch("api.services.get_time_range")
+    @patch("api.services.carbonIntensityServices.requests.get")
+    @patch("api.services.carbonIntensityServices.get_time_range")
     def test_fetch_carbon_intensity_returns_json(self, mock_time_range, mock_get):
 
         # Arrange

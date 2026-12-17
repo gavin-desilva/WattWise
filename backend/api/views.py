@@ -4,8 +4,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.views import APIView
 from .serializer import RegisterSerializer
-
-from .services import fetch_carbon_intensity
+from .services.reccomendation_services import generate_recommendations
+from .services.carbonIntensityServices import fetch_carbon_intensity
 
 
 @api_view(["GET"])
@@ -43,3 +43,18 @@ class register(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
+    
+@api_view(["POST"])
+def recommendations(request):
+
+    carbon_data = request.data.get("carbon_data")
+    electricity_data = request.data.get("electricity_data")
+    #print(carbon_data)
+    #print(electricity_data)
+    result = generate_recommendations(
+        carbon_data,
+        electricity_data
+    )
+    print(result)
+
+    return Response(result)
