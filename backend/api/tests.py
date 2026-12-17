@@ -1,3 +1,4 @@
+import requests
 from django.test import TestCase
 from datetime import datetime, timezone
 from unittest.mock import patch, Mock
@@ -5,7 +6,7 @@ from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
 from rest_framework import status
 
-from .services import get_time_range, fetch_carbon_intensity
+from .services import get_time_range, fetch_carbon_intensity, fetch_electricity_prices
 
 
 class GetTimeRangeTests(TestCase):
@@ -73,6 +74,91 @@ class FetchCarbonIntensityTests(TestCase):
         mock_response.raise_for_status.assert_called_once()
         mock_response.json.assert_called_once()
 
+class FetchElectricityPricesTests(TestCase):
+
+    @patch("api.services.requests.get")
+    @patch("api.services.get_time_range")
+    def test_fetch_electricity_prices_returns_sorted_and_formatted_data(
+        self, mock_time_range, mock_get
+    ):
+        # Arrange
+        mock_time_range.return_value = (
+            "2026-12-15T00:00Z",
+            "2026-12-16T00:00Z",
+        )
+
+        # Octopus returns slots newest-first with extra fields
+        mock_octopus_json = {
+            "results": [
+                {
+                    "valid_from": "2026-12-15T10:30:00Z",
+                    "valid_to": "2026-12-15T11:00:00Z",
+                    "value_exc_vat": 21.78,
+                    "value_inc_vat": 22.869,
+                },
+                {
+                    "valid_from": "2026-12-15T10:00:00Z",
+                    "valid_to": "2026-12-15T10:30:00Z",
+                    "value_exc_vat": 14.48,
+                    "value_inc_vat": 15.204,
+                },
+            ]
+        }
+
+        mock_response = Mock()
+        mock_response.json.return_value = mock_octopus_json
+        mock_get.return_value = mock_response
+
+        # Act
+        result = fetch_electricity_prices()
+
+        # Assert
+        self.assertEqual(result["tariff"], "Agile Octopus (London - Region C)")
+        self.assertEqual(
+            result["prices"],
+            [
+                {
+                    "valid_from": "2026-12-15T10:00:00Z",
+                    "valid_to": "2026-12-15T10:30:00Z",
+                    "price_inc_vat": 15.2,
+                },
+                {
+                    "valid_from": "2026-12-15T10:30:00Z",
+                    "valid_to": "2026-12-15T11:00:00Z",
+                    "price_inc_vat": 22.87,
+                },
+            ],
+        )
+
+        mock_time_range.assert_called_once()
+        mock_get.assert_called_once_with(
+            "https://api.octopus.energy/v1/products/AGILE-24-10-01/"
+            "electricity-tariffs/E-1R-AGILE-24-10-01-C/standard-unit-rates/",
+            params={
+                "period_from": "2026-12-15T00:00Z",
+                "period_to": "2026-12-16T00:00Z",
+            },
+            timeout=10,
+        )
+        mock_response.raise_for_status.assert_called_once()
+
+    @patch("api.services.requests.get")
+    @patch("api.services.get_time_range")
+    def test_fetch_electricity_prices_handles_empty_results(
+        self, mock_time_range, mock_get
+    ):
+        mock_time_range.return_value = (
+            "2026-12-15T00:00Z",
+            "2026-12-16T00:00Z",
+        )
+
+        mock_response = Mock()
+        mock_response.json.return_value = {"results": []}
+        mock_get.return_value = mock_response
+
+        result = fetch_electricity_prices()
+
+        self.assertEqual(result["prices"], [])
 
 # tests for user registration
 class RegisterTests(APITestCase):
@@ -239,6 +325,7 @@ class RegisterTests(APITestCase):
             User.objects.filter(username="testuserwithsameemail").exists()
         )
 
+<<<<<<< HEAD
     # duplicate username
     def test_user_not_created_duplicate_username(self):
         # set up one user
@@ -330,3 +417,44 @@ class LoginTests(APITestCase):
             })
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+=======
+class ElectricityPricesViewTests(APITestCase):
+
+    @patch("api.views.fetch_electricity_prices")
+    def test_get_electricity_prices_returns_200(self, mock_fetch):
+        mock_data = {
+            "tariff": "Agile Octopus (London - Region C)",
+            "prices": [
+                {
+                    "valid_from": "2026-12-15T10:00:00Z",
+                    "valid_to": "2026-12-15T10:30:00Z",
+                    "price_inc_vat": 15.2,
+                }
+            ],
+        }
+        mock_fetch.return_value = mock_data
+
+        response = self.client.get("/api/electricityprices/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, mock_data)
+        mock_fetch.assert_called_once()
+
+    @patch("api.views.fetch_electricity_prices")
+    def test_get_electricity_prices_returns_504_on_timeout(self, mock_fetch):
+        mock_fetch.side_effect = requests.exceptions.Timeout
+
+        response = self.client.get("/api/electricityprices/")
+
+        self.assertEqual(response.status_code, 504)
+        self.assertIn("error", response.data)
+
+    @patch("api.views.fetch_electricity_prices")
+    def test_get_electricity_prices_returns_502_on_request_error(self, mock_fetch):
+        mock_fetch.side_effect = requests.exceptions.RequestException
+
+        response = self.client.get("/api/electricityprices/")
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("error", response.data)
+>>>>>>> main

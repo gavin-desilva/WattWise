@@ -3,11 +3,14 @@ import { getCarbonIntensity } from "../services/carbonServices";
 import { CarbonIntensity } from "../components/CarbonIntensity";
 import { IntensityTimeline } from "../components/IntensityTimeline";
 import NavBar from "../components/NavBar";
+import { getElectricityPrices } from "../services/electricityService";
+import { ElectricityPrice } from "../components/ElectricityPrice";
 
 export function Dashboard() {
 
     const [carbonData, setCarbonData] = useState(null);
     const [selectedPeriod, setSelectedPeriod] = useState(null);
+    const [electricityData, setElectricityData] = useState(null);
 
     useEffect(() => {
 
@@ -35,13 +38,28 @@ export function Dashboard() {
             }
         }
 
-        fetchData();
+        async function fetchElectricityData() {
+            try {
+                const data = await getElectricityPrices();
+                setElectricityData(data);
+            } catch (error) {
+                console.error(error);
+            }
+        }
 
+        fetchData();
+        fetchElectricityData();
     }, []);
 
     if (!carbonData || !selectedPeriod) {
         return <p>Loading carbon intensity...</p>;
     }
+
+    const selectedPrice = electricityData?.prices?.find(
+        (slot) =>
+            new Date(slot.valid_from).getTime() ===
+            new Date(selectedPeriod.from).getTime()
+    );
 
     return (
         <>
@@ -49,6 +67,14 @@ export function Dashboard() {
         <div className="container mt-5">
 
             <CarbonIntensity period={selectedPeriod} />
+
+            <div className="my-4">
+                <ElectricityPrice
+                    tariff={electricityData?.tariff || "Loading tariff..."}
+                    priceSlot={selectedPrice}
+                    selectedPeriod={selectedPeriod}
+                />
+            </div>
 
             <IntensityTimeline
                 periods={carbonData.data}
