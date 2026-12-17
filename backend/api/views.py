@@ -1,14 +1,10 @@
 import requests
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view #, permission_classes
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+# from rest_framework.permissions import IsAuthenticated - use this when protecting any user information
 from .serializer import RegisterSerializer
 from .services import fetch_carbon_intensity, fetch_electricity_prices
-
-# add authentication to a dashboard view once we have
-# a pre-login homepage set up too - permission_classes = [IsAuthenticated]
-
 
 @api_view(["GET"])
 def get_carbon_intensity(request):
