@@ -181,4 +181,15 @@ describe("Dashboard", () => {
         expect(screen.getByText("22.8 p/kWh")).toBeInTheDocument();
     });
 
+    test("renders the 24-hour energy comparison graph", async () => {
+        getCarbonIntensity.mockResolvedValue(mockData);
+
+        render(<Dashboard />);
+
+        expect(
+            await screen.findByText("24-Hour Carbon vs Electricity Price")
+        ).toBeInTheDocument();
+        expect(screen.getByText(/19 p\/kWh/)).toBeInTheDocument();
+    });
+
 });
