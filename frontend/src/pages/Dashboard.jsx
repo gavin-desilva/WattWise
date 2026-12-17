@@ -1,8 +1,8 @@
-
 import { useState, useEffect } from "react";
 import { getCarbonIntensity } from "../services/carbonServices";
 import { CarbonIntensity } from "../components/CarbonIntensity";
 import { IntensityTimeline } from "../components/IntensityTimeline";
+import NavBar from "../components/NavBar";
 
 export function Dashboard() {
 
@@ -44,6 +44,8 @@ export function Dashboard() {
     }
 
     return (
+        <>
+        <NavBar/>
         <div className="container mt-5">
 
             <CarbonIntensity period={selectedPeriod} />
@@ -55,5 +57,6 @@ export function Dashboard() {
             />
 
         </div>
+        </>
     );
 }
