@@ -1,8 +1,10 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { Dashboard } from "../../pages/Dashboard";
 import { getCarbonIntensity } from "../../services/carbonServices";
+import { getElectricityPrices } from "../../services/electricityService";
 
 jest.mock("../../services/carbonServices");
+jest.mock("../../services/electricityService");
 
 describe("Dashboard", () => {
 
@@ -35,13 +37,31 @@ describe("Dashboard", () => {
         ]
     };
 
+    const mockElectricityData = {
+        tariff: "Agile Octopus (London - Region C)",
+        prices: [
+            {
+                valid_from: "2026-12-16T10:00:00Z",
+                valid_to: "2026-12-16T10:30:00Z",
+                price_inc_vat: 15.2,
+            },
+            {
+                valid_from: "2026-12-16T10:30:00Z",
+                valid_to: "2026-12-16T11:00:00Z",
+                price_inc_vat: 22.8,
+            },
+        ],
+    };
+
     beforeEach(() => {
         jest.clearAllMocks();
+        getElectricityPrices.mockResolvedValue(mockElectricityData);
     });
 
     test("displays loading message while fetching carbon data", () => {
 
         getCarbonIntensity.mockReturnValue(new Promise(() => {}));
+        getElectricityPrices.mockReturnValue(new Promise(() => {}));
 
         render(<Dashboard />);
 
@@ -115,6 +135,7 @@ describe("Dashboard", () => {
         const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
 
         getCarbonIntensity.mockRejectedValue(new Error("API error"));
+        getElectricityPrices.mockRejectedValue(new Error("Electricity API error"));
 
         render(<Dashboard />);
 
@@ -130,6 +151,34 @@ describe("Dashboard", () => {
 
         consoleError.mockRestore();
 
+    });
+
+    test("still displays carbon intensity if octopus API fails", async () => {
+        const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+
+        getCarbonIntensity.mockResolvedValue(mockData);
+        getElectricityPrices.mockRejectedValue(new Error("Electricity API error"));
+
+        render(<Dashboard />);
+
+        expect(await screen.findByText("120 gCO2/kWh")).toBeInTheDocument();
+        expect(screen.getByText("Unavailable")).toBeInTheDocument();
+        expect(consoleError).toHaveBeenCalledWith(expect.any(Error));
+
+        consoleError.mockRestore();
+    });
+
+    test("displays electricity price and updates when a different time slot is selected", async () => {
+        getCarbonIntensity.mockResolvedValue(mockData);
+
+        render(<Dashboard />);
+
+        expect(await screen.findByText("15.2 p/kWh")).toBeInTheDocument();
+
+        const nextSlotButton = screen.getByRole("button", { name: "10:30" });
+        fireEvent.click(nextSlotButton);
+
+        expect(screen.getByText("22.8 p/kWh")).toBeInTheDocument();
     });
 
 });
