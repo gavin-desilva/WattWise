@@ -1,0 +1,23 @@
+:root {
+    /* Brand colours */
+    --primary-color: #247a45;
+    --primary-hover-color: #1c6036;
+    --secondary-color: #111184;
+
+    /* Background colours */
+    --background-color: #f7faf7;
+    --card-bg: #ffffff;
+    --light-green: #e7f3e9;
+
+    /* Button colours */
+    --button-color: #111184;
+    --button-hover-color: #0b0b60;
+    --button-text-color: #ffffff;
+
+    /* Text colours */
+    --text-primary: #222222;
+    --text-secondary: #666666;
+
+    /* Borders */
+    --border-color: #e0e8e1;
+}

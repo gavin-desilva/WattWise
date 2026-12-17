@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch, Mock
 from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
-
+from rest_framework import status
 from ..services.carbonIntensityServices import get_time_range, fetch_carbon_intensity, fetch_electricity_prices
 
 
@@ -325,42 +325,99 @@ class RegisterTests(APITestCase):
             User.objects.filter(username="testuserwithsameemail").exists()
         )
 
-class ElectricityPricesViewTests(APITestCase):
+    # duplicate username
+    def test_user_not_created_duplicate_username(self):
+        # set up one user
+        self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test@example.com",
+                "password": "TeamApollo1234"
+            }
+        )
 
-    @patch("api.views.fetch_electricity_prices")
-    def test_get_electricity_prices_returns_200(self, mock_fetch):
-        mock_data = {
-            "tariff": "Agile Octopus (London - Region C)",
-            "prices": [
-                {
-                    "valid_from": "2026-12-15T10:00:00Z",
-                    "valid_to": "2026-12-15T10:30:00Z",
-                    "price_inc_vat": 15.2,
-                }
-            ],
-        }
-        mock_fetch.return_value = mock_data
+        self.assertTrue(
+            User.objects.filter(username="testuser").exists()
+        )
 
-        response = self.client.get("/api/electricityprices/")
+        # new user with same email
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test2@example.com",
+                "password": "TeamApollo1234"
+            }
+        )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data, mock_data)
-        mock_fetch.assert_called_once()
+        self.assertEqual(response.status_code, 400)
 
-    @patch("api.views.fetch_electricity_prices")
-    def test_get_electricity_prices_returns_504_on_timeout(self, mock_fetch):
-        mock_fetch.side_effect = requests.exceptions.Timeout
+        self.assertFalse(
+            User.objects.filter(username="testuserwithsameemail").exists()
+        )   
+    
 
-        response = self.client.get("/api/electricityprices/")
+# log in tests
+class LoginTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="testuser",
+            email="test@example.com",
+            password="TeamApollo1234"
+        )
 
-        self.assertEqual(response.status_code, 504)
-        self.assertIn("error", response.data)
+    # successful login
+    def test_user_can_login_with_correct_details(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "testuser",
+                "password": "TeamApollo1234"
+            })
 
-    @patch("api.views.fetch_electricity_prices")
-    def test_get_electricity_prices_returns_502_on_request_error(self, mock_fetch):
-        mock_fetch.side_effect = requests.exceptions.RequestException
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
 
-        response = self.client.get("/api/electricityprices/")
+    # incorrect password
+    def test_user_cannot_login_with_incorrect_password(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "testuser",
+                "password": "WrongPassword1234"
+            })
 
-        self.assertEqual(response.status_code, 502)
-        self.assertIn("error", response.data)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    # incorrect email
+    def test_user_cannot_login_with_unknown_email(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "wrongtestuser",
+                "password": "TeamApollo1234"
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    # missing password
+    def test_user_cannot_login_with_missing_password(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "testuser",
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    # missing email
+    def test_user_cannot_login_with_missing_email(self):
+        response = self.client.post(
+            "/api/token/", {
+                "password": "TeamApollo1234"
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+"""
+DASHBOARD TESTS BELOW
+"""

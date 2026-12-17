@@ -1,12 +1,13 @@
-
 import { useState, useEffect } from "react";
 import { getCarbonIntensity } from "../services/carbonServices";
 import { CarbonIntensity } from "../components/CarbonIntensity";
 import { IntensityTimeline } from "../components/IntensityTimeline";
 import { getRecommendation } from "../services/recommendationServices";
 import { Recommendation } from "../components/Recommendation";
+import NavBar from "../components/NavBar";
 import { getElectricityPrices } from "../services/electricityService";
 import { ElectricityPrice } from "../components/ElectricityPrice";
+import { EnergyChart } from "../components/EnergyChart";
 
 export function Dashboard() {
 
@@ -79,6 +80,8 @@ export function Dashboard() {
     );
 
     return (
+        <>
+        <NavBar/>
         <div className="container mt-5">
 
             <Recommendation recommendation={recommendation} />
@@ -99,6 +102,12 @@ export function Dashboard() {
                 onSelectPeriod={setSelectedPeriod}
             />
 
+            <EnergyChart
+                carbonPeriods={carbonData.data}
+                electricityPrices={electricityData?.prices || []}
+            />
+
         </div>
+        </>
     );
 }

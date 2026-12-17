@@ -1,6 +1,7 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { Dashboard } from "../../pages/Dashboard";
 import { getCarbonIntensity } from "../../services/carbonServices";
+import { MemoryRouter } from "react-router-dom";
 import { getElectricityPrices } from "../../services/electricityService";
 import { getRecommendation } from "../../services/recommendationServices";
 
@@ -78,7 +79,9 @@ describe("Dashboard", () => {
         getCarbonIntensity.mockReturnValue(new Promise(() => {}));
         getElectricityPrices.mockReturnValue(new Promise(() => {}));
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(
             screen.getByText("Loading carbon intensity...")
@@ -90,7 +93,9 @@ describe("Dashboard", () => {
 
         getCarbonIntensity.mockResolvedValue(mockData);
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(
             await screen.findByText("Select a time")
@@ -119,7 +124,9 @@ describe("Dashboard", () => {
             data: [mockData.data[0], currentPeriod, mockData.data[2]]
         });
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(
             await screen.findByText("150 gCO2/kWh")
@@ -131,7 +138,9 @@ describe("Dashboard", () => {
 
         getCarbonIntensity.mockResolvedValue(mockData);
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         const secondPeriodButton = await screen.findByRole("button", {
             name: "10:30"
@@ -152,7 +161,9 @@ describe("Dashboard", () => {
         getCarbonIntensity.mockRejectedValue(new Error("API error"));
         getElectricityPrices.mockRejectedValue(new Error("Electricity API error"));
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         await waitFor(() => {
             expect(consoleError).toHaveBeenCalledWith(
@@ -174,7 +185,9 @@ describe("Dashboard", () => {
         getCarbonIntensity.mockResolvedValue(mockData);
         getElectricityPrices.mockRejectedValue(new Error("Electricity API error"));
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(await screen.findByText("120 gCO2/kWh")).toBeInTheDocument();
         expect(screen.getByText("Unavailable")).toBeInTheDocument();
@@ -186,7 +199,9 @@ describe("Dashboard", () => {
     test("displays electricity price and updates when a different time slot is selected", async () => {
         getCarbonIntensity.mockResolvedValue(mockData);
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(await screen.findByText("15.2 p/kWh")).toBeInTheDocument();
 
@@ -194,6 +209,19 @@ describe("Dashboard", () => {
         fireEvent.click(nextSlotButton);
 
         expect(screen.getByText("22.8 p/kWh")).toBeInTheDocument();
+    });
+
+    test("renders the 24-hour energy comparison graph", async () => {
+        getCarbonIntensity.mockResolvedValue(mockData);
+
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
+
+        expect(
+            await screen.findByText("24-Hour Carbon vs Electricity Price")
+        ).toBeInTheDocument();
+        expect(screen.getByText(/19 p\/kWh/)).toBeInTheDocument();
     });
 
 });
