@@ -53,7 +53,7 @@ export function SignUpPage() {
             );
 
             if (response.ok) {
-                navigate("/"); // change to /login once built
+                navigate("/login");
             } else {
                 setError(
                     data.email?.[0] ||
