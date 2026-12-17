@@ -21,3 +21,38 @@ def fetch_carbon_intensity():
     response.raise_for_status()
 
     return response.json()
+
+TARIFF_NAME = "Agile Octopus (London - Region C)"
+OCTOPUS_AGILE_URL = (
+    "https://api.octopus.energy/v1/products/AGILE-24-10-01/"
+    "electricity-tariffs/E-1R-AGILE-24-10-01-C/standard-unit-rates/"
+)
+
+def fetch_electricity_prices():
+    start, end = get_time_range()
+
+    response = requests.get(
+        OCTOPUS_AGILE_URL,
+        params={"period_from": start, "period_to": end},
+        timeout=10,
+    )
+    response.raise_for_status()
+
+    raw_results = response.json().get("results", [])
+
+    # Octopus API returns newest-first. Sorts oldest-first to match Carbon Intensity
+    raw_results.sort(key=lambda slot: slot["valid_from"])
+
+    prices = [
+        {
+            "valid_from": slot["valid_from"],
+            "valid_to": slot["valid_to"],
+            "price_inc_vat": round(slot["value_inc_vat"], 2),
+        }
+        for slot in raw_results
+    ]
+
+    return {
+        "tariff": TARIFF_NAME,
+        "prices": prices,
+    }

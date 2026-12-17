@@ -5,7 +5,8 @@ from rest_framework import status
 from rest_framework.views import APIView
 from .serializer import RegisterSerializer
 from .services.reccomendation_services import generate_recommendations
-from .services.carbonIntensityServices import fetch_carbon_intensity
+from .services.carbonIntensityServices import fetch_carbon_intensity, fetch_electricity_prices
+
 
 
 @api_view(["GET"])
@@ -25,6 +26,24 @@ def get_carbon_intensity(request):
         return Response(
             {"error": "Unable to retrieve carbon data"},
             status=status.HTTP_502_BAD_GATEWAY
+        )
+
+@api_view(["GET"])
+def get_electricity_prices(request):
+    try:
+        data = fetch_electricity_prices()
+        return Response(data)
+
+    except requests.exceptions.Timeout:
+        return Response(
+            {"error": "Octopus Energy API timed out"},
+            status=status.HTTP_504_GATEWAY_TIMEOUT,
+        )
+
+    except requests.exceptions.RequestException:
+        return Response(
+            {"error": "Unable to retrieve electricity price data"},
+            status=status.HTTP_502_BAD_GATEWAY,
         )
 
 class register(APIView):
