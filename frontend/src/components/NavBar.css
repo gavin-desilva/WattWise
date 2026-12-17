@@ -11,12 +11,13 @@
     padding: 0.8rem 1.5rem;
 }
 
+/* Logo */
 .nav-logo a {
     display: flex;
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    color: #247a45;
+    color: var(--primary-color);
     font-size: 1.5rem;
     font-weight: 700;
     letter-spacing: -0.5px;
@@ -28,12 +29,14 @@
 }
 
 .nav-logo svg {
-    background-color: #e7f3e9;
+    background-color: var(--light-green);
+    color: var(--primary-color);
     padding: 6px;
     border-radius: 10px;
     box-sizing: content-box;
 }
 
+/* Navigation links */
 .nav-list {
     display: flex;
     justify-content: flex-end;
@@ -55,9 +58,8 @@
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text-secondary);
-    transition-property: transform;
-    transition-timing-function: ease-in-out;
-    transition-duration: 200ms;
+    text-decoration: none;
+    transition: all 200ms ease-in-out;
 }
 
 .nav-link:hover {
@@ -66,9 +68,10 @@
 }
 
 .nav-link.active {
-    color: var( --primary-color);
+    color: var(--primary-color);
 }
 
+/* Public navigation */
 .public-nav-actions {
     display: flex;
     align-items: center;
@@ -81,19 +84,18 @@
 }
 
 .public-nav-user {
-    font-size: 1rem; 
+    font-size: 1rem;
     font-weight: 600;
-    color: var(--primary-color);
+    color: var(--button-color);
     background-color: transparent;
-    border: 1.5px solid var(--primary-color);
+    border: 1.5px solid var(--button-color);
     border-radius: 0.5rem;
     padding: 0.6rem 1.5rem;
     text-decoration: none;
-    transition-property: background-color;
-    transition-duration: 0.2s;
-    transition: ease
+    transition: all 0.2s ease;
 }
 
 .public-nav-user:hover {
-    background-color: #dcebfd;
+    background-color: var(--button-color);
+    color: var(--button-text-color);
 }

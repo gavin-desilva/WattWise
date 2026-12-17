@@ -1,6 +1,7 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { Dashboard } from "../../pages/Dashboard";
 import { getCarbonIntensity } from "../../services/carbonServices";
+import { MemoryRouter } from "react-router-dom";
 
 jest.mock("../../services/carbonServices");
 
@@ -43,7 +44,9 @@ describe("Dashboard", () => {
 
         getCarbonIntensity.mockReturnValue(new Promise(() => {}));
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(
             screen.getByText("Loading carbon intensity...")
@@ -55,7 +58,9 @@ describe("Dashboard", () => {
 
         getCarbonIntensity.mockResolvedValue(mockData);
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(
             await screen.findByText("Select a time")
@@ -84,7 +89,9 @@ describe("Dashboard", () => {
             data: [mockData.data[0], currentPeriod, mockData.data[2]]
         });
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(
             await screen.findByText("150 gCO2/kWh")
@@ -96,7 +103,9 @@ describe("Dashboard", () => {
 
         getCarbonIntensity.mockResolvedValue(mockData);
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         const secondPeriodButton = await screen.findByRole("button", {
             name: "10:30"
@@ -116,7 +125,9 @@ describe("Dashboard", () => {
 
         getCarbonIntensity.mockRejectedValue(new Error("API error"));
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         await waitFor(() => {
             expect(consoleError).toHaveBeenCalledWith(
