@@ -199,7 +199,9 @@ describe("Dashboard", () => {
     test("renders the 24-hour energy comparison graph", async () => {
         getCarbonIntensity.mockResolvedValue(mockData);
 
-        render(<Dashboard />);
+        render(<MemoryRouter>
+            <Dashboard />
+        </MemoryRouter>);
 
         expect(
             await screen.findByText("24-Hour Carbon vs Electricity Price")
