@@ -59,7 +59,7 @@ export function Dashboard() {
             if (carbonData && electricityData) {
                 //console.log(carbonData.data)
                 //console.log(electricityData)
-            const data = await getRecommendation(carbonData.data, electricityData);
+            const data = await getRecommendation(carbonData.data, electricityData['prices']);
             console.log(data)
             setRecommendation(data)
         }

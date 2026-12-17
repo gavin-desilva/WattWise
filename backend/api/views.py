@@ -32,6 +32,7 @@ def get_carbon_intensity(request):
 def get_electricity_prices(request):
     try:
         data = fetch_electricity_prices()
+        print(data)
         return Response(data)
 
     except requests.exceptions.Timeout:
