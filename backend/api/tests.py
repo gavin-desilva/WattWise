@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch, Mock
 from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
+from rest_framework import status
 
 from .services import get_time_range, fetch_carbon_intensity
 
@@ -237,3 +238,95 @@ class RegisterTests(APITestCase):
         self.assertFalse(
             User.objects.filter(username="testuserwithsameemail").exists()
         )
+
+    # duplicate username
+    def test_user_not_created_duplicate_username(self):
+        # set up one user
+        self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test@example.com",
+                "password": "TeamApollo1234"
+            }
+        )
+
+        self.assertTrue(
+            User.objects.filter(username="testuser").exists()
+        )
+
+        # new user with same email
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test2@example.com",
+                "password": "TeamApollo1234"
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertFalse(
+            User.objects.filter(username="testuserwithsameemail").exists()
+        )   
+    
+
+# log in tests
+class LoginTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="testuser",
+            email="test@example.com",
+            password="TeamApollo1234"
+        )
+
+    # successful login
+    def test_user_can_login_with_correct_details(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "testuser",
+                "password": "TeamApollo1234"
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+
+    # incorrect password
+    def test_user_cannot_login_with_incorrect_password(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "testuser",
+                "password": "WrongPassword1234"
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    # incorrect email
+    def test_user_cannot_login_with_unknown_email(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "wrongtestuser",
+                "password": "TeamApollo1234"
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    # missing password
+    def test_user_cannot_login_with_missing_password(self):
+        response = self.client.post(
+            "/api/token/", {
+                "username": "testuser",
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    # missing email
+    def test_user_cannot_login_with_missing_email(self):
+        response = self.client.post(
+            "/api/token/", {
+                "password": "TeamApollo1234"
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
