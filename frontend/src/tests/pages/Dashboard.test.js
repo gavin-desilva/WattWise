@@ -224,4 +224,92 @@ describe("Dashboard", () => {
         expect(screen.getByText(/19 p\/kWh/)).toBeInTheDocument();
     });
 
+
+    test("fetches recommendations using carbon and electricity data", async () => {
+
+        getCarbonIntensity.mockResolvedValue(mockData);
+
+        render(
+            <MemoryRouter>
+                <Dashboard />
+            </MemoryRouter>
+        );
+
+        await waitFor(() => {
+            expect(getRecommendation).toHaveBeenCalledTimes(1);
+        });
+
+        expect(getRecommendation).toHaveBeenCalledWith(
+            mockData.data,
+            mockElectricityData.prices
+        );
+
+    });
+
+    test("displays recommendations returned by the API", async () => {
+
+        getCarbonIntensity.mockResolvedValue(mockData);
+
+        render(
+            <MemoryRouter>
+                <Dashboard />
+            </MemoryRouter>
+        );
+
+        expect(
+            await screen.findByText("Recommended Times")
+        ).toBeInTheDocument();
+
+        expect(screen.getByText("Best time")).toBeInTheDocument();
+
+        expect(screen.getByText("15.2p/kWh")).toBeInTheDocument();
+
+        expect(screen.getByText("120 gCO₂/kWh")).toBeInTheDocument();
+
+    });
+
+    test("displays a message when no recommendations are returned", async () => {
+
+        getCarbonIntensity.mockResolvedValue(mockData);
+        getRecommendation.mockResolvedValueOnce([]);
+
+        render(
+            <MemoryRouter>
+                <Dashboard />
+            </MemoryRouter>
+        );
+
+        expect(
+            await screen.findByText("No recommendations available.")
+        ).toBeInTheDocument();
+
+    });
+
+    test("handles errors when fetching recommendations", async () => {
+
+        const consoleError = jest.spyOn(console, "error")
+            .mockImplementation(() => {});
+
+        getCarbonIntensity.mockResolvedValue(mockData);
+        getRecommendation.mockRejectedValueOnce(
+            new Error("Recommendation API error")
+        );
+
+        render(
+            <MemoryRouter>
+                <Dashboard />
+            </MemoryRouter>
+        );
+
+        await waitFor(() => {
+            expect(consoleError).toHaveBeenCalledWith(
+                expect.any(Error)
+            );
+        });
+
+        consoleError.mockRestore();
+
+    });
+
+
 });

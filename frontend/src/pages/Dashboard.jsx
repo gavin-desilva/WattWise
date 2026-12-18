@@ -58,16 +58,22 @@ export function Dashboard() {
     useEffect(() => {
         async function postCarbonElectricityData() {
             if (carbonData && electricityData) {
-                //console.log(carbonData.data)
-                //console.log(electricityData)
-            const data = await getRecommendation(carbonData.data, electricityData['prices']);
-            console.log(data)
-            setRecommendation(data)
-        }
-        }
-        postCarbonElectricityData()
+                try {
+                    const data = await getRecommendation(
+                        carbonData.data,
+                        electricityData.prices
+                    );
 
-    }, [carbonData, electricityData])
+                    setRecommendation(data);
+                } catch (error) {
+                    console.error(error);
+                    setRecommendation([]);
+                }
+            }
+        }
+
+        postCarbonElectricityData();
+    }, [carbonData, electricityData]);
 
     if (!carbonData || !selectedPeriod) {
         return <p>Loading carbon intensity...</p>;
