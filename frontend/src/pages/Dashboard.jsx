@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { getCarbonIntensity } from "../services/carbonServices";
 import { CarbonIntensity } from "../components/CarbonIntensity";
 import { IntensityTimeline } from "../components/IntensityTimeline";
+import { getRecommendation } from "../services/recommendationServices";
+import { Recommendation } from "../components/Recommendation";
 import NavBar from "../components/NavBar";
 import { getElectricityPrices } from "../services/electricityService";
 import { ElectricityPrice } from "../components/ElectricityPrice";
@@ -11,6 +13,7 @@ export function Dashboard() {
 
     const [carbonData, setCarbonData] = useState(null);
     const [selectedPeriod, setSelectedPeriod] = useState(null);
+    const [recommendation, setRecommendation] = useState([]);
     const [electricityData, setElectricityData] = useState(null);
 
     useEffect(() => {
@@ -52,6 +55,26 @@ export function Dashboard() {
         fetchElectricityData();
     }, []);
 
+    useEffect(() => {
+        async function postCarbonElectricityData() {
+            if (carbonData && electricityData) {
+                try {
+                    const data = await getRecommendation(
+                        carbonData.data,
+                        electricityData.prices
+                    );
+
+                    setRecommendation(data);
+                } catch (error) {
+                    console.error(error);
+                    setRecommendation([]);
+                }
+            }
+        }
+
+        postCarbonElectricityData();
+    }, [carbonData, electricityData]);
+
     if (!carbonData || !selectedPeriod) {
         return <p>Loading carbon intensity...</p>;
     }
@@ -66,6 +89,8 @@ export function Dashboard() {
         <>
         <NavBar/>
         <div className="container mt-5">
+
+            <Recommendation recommendation={recommendation} />
 
             <CarbonIntensity period={selectedPeriod} />
 

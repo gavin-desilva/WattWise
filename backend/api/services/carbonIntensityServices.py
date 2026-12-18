@@ -40,6 +40,7 @@ def fetch_electricity_prices():
 
     raw_results = response.json().get("results", [])
 
+
     # Octopus API returns newest-first. Sorts oldest-first to match Carbon Intensity
     raw_results.sort(key=lambda slot: slot["valid_from"])
 
