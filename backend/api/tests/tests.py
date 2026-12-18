@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch, Mock
 from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
+from .models import UserProfile
 from rest_framework import status
 from ..services.carbonIntensityServices import get_time_range, fetch_carbon_intensity, fetch_electricity_prices
 
@@ -169,6 +170,24 @@ class RegisterTests(APITestCase):
             {
                 "username": "testuser",
                 "email": "test@example.com",
+                "password": "TeamApollo1234", 
+                "postcode": "EC2A 4AP"
+            }
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        self.assertTrue(
+            User.objects.filter(username="testuser").exists()
+        )
+
+    # successful registration with no postcode
+    def test_user_can_register_with_no_postcode(self):
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test@example.com",
                 "password": "TeamApollo1234"
             }
         )
@@ -179,6 +198,65 @@ class RegisterTests(APITestCase):
             User.objects.filter(username="testuser").exists()
         )
 
+    # successful registration with empty postcode
+    def test_user_can_register_with_empty_postcode(self):
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test@example.com",
+                "password": "TeamApollo1234",
+                "postcode": ""
+            }
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        self.assertTrue(
+            User.objects.filter(username="testuser").exists()
+        )
+
+    # unsuccessful registration with invalid postcode
+    def test_user_not_created_invalid_postcode(self):
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test@example.com",
+                "password": "TeamApollo1234",
+                "postcode": "NotAPostcode"
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertFalse(
+            User.objects.filter(username="testuser").exists()
+        )
+
+    # successful registration with lowercode and incorrect spacing postcode
+    def test_user_can_register_with_unformatted_postcode(self):
+        response = self.client.post(
+            "/api/register/",
+            {
+                "username": "testuser",
+                "email": "test@example.com",
+                "password": "TeamApollo1234",
+                "postcode": "ec2a4ap"
+            }
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        self.assertTrue(
+            User.objects.filter(username="testuser").exists()
+        )
+
+        user = User.objects.get(username="testuser")
+        profile = UserProfile.objects.get(user=user)
+
+        self.assertEqual(profile.postcode, "EC2A 4AP")
+
     # password is hashed and correct, not returned
     def test_password_hashed_and_correct(self):
             response = self.client.post(
@@ -186,7 +264,8 @@ class RegisterTests(APITestCase):
                 {
                     "username": "testuser",
                     "email": "test@example.com",
-                    "password": "TeamApollo1234"
+                    "password": "TeamApollo1234", 
+                    "postcode": "EC2A 4AP"
                 }
             )
     
@@ -204,7 +283,8 @@ class RegisterTests(APITestCase):
             "/api/register/",
                 {
                     "email": "test@example.com",
-                    "password": "TeamApollo1234"
+                    "password": "TeamApollo1234",
+                    "postcode": "EC2A 4AP"
                 }
             )
 
@@ -220,7 +300,8 @@ class RegisterTests(APITestCase):
             "/api/register/",
                 {
                     "username": "testuser",
-                    "password": "TeamApollo1234"
+                    "password": "TeamApollo1234",
+                    "postcode": "EC2A 4AP"
                 }
             )
 
@@ -236,7 +317,8 @@ class RegisterTests(APITestCase):
             "/api/register/",
                 {
                     "username": "testuser",
-                    "email": "test@example.com"
+                    "email": "test@example.com",
+                    "postcode": "EC2A 4AP"
                 }
             )
 
@@ -266,7 +348,8 @@ class RegisterTests(APITestCase):
             {
                 "username": "testuser",
                 "email": "notanemail",
-                "password": "TeamApollo1234"
+                "password": "TeamApollo1234",
+                "postcode": "EC2A 4AP"
             }
         )
 
@@ -283,7 +366,8 @@ class RegisterTests(APITestCase):
             {
                 "username": "testuser",
                 "email": "test@example.com",
-                "password": "pass"
+                "password": "pass",
+                "postcode": "EC2A 4AP"
             }
         )
 
@@ -301,7 +385,8 @@ class RegisterTests(APITestCase):
             {
                 "username": "testuser",
                 "email": "test@example.com",
-                "password": "TeamApollo1234"
+                "password": "TeamApollo1234",
+                "postcode": "EC2A 4AP"
             }
         )
 
@@ -315,7 +400,8 @@ class RegisterTests(APITestCase):
             {
                 "username": "testuserwithsameemail",
                 "email": "test@example.com",
-                "password": "TeamApollo1234"
+                "password": "TeamApollo1234",
+                "postcode": "EC2A 4AP"
             }
         )
 
@@ -333,7 +419,8 @@ class RegisterTests(APITestCase):
             {
                 "username": "testuser",
                 "email": "test@example.com",
-                "password": "TeamApollo1234"
+                "password": "TeamApollo1234",
+                "postcode": "EC2A 4AP"
             }
         )
 
@@ -347,7 +434,8 @@ class RegisterTests(APITestCase):
             {
                 "username": "testuser",
                 "email": "test2@example.com",
-                "password": "TeamApollo1234"
+                "password": "TeamApollo1234",
+                "postcode": "EC2A 4AP"
             }
         )
 
@@ -365,6 +453,10 @@ class LoginTests(APITestCase):
             username="testuser",
             email="test@example.com",
             password="TeamApollo1234"
+        )
+        self.profile = UserProfile.objects.create(
+            user=self.user,
+            postcode="EC2A 4AP"
         )
 
     # successful login
